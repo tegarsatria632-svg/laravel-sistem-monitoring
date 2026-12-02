@@ -51,10 +51,10 @@ class IncidentalFinding extends Model
     public function severityBadgeClass(): string
     {
         return match ($this->severity) {
-            'critical' => 'status-badge--danger',
-            'major' => 'status-badge--accent',
-            'moderate' => 'status-badge--warn',
-            default => 'status-badge--neutral',
+            'critical' => 'bg-rose-100 text-rose-800 border-rose-200',
+            'major' => 'bg-orange-100 text-orange-800 border-orange-200',
+            'moderate' => 'bg-amber-100 text-amber-800 border-amber-200',
+            default => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 

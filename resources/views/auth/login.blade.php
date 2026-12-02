@@ -3,187 +3,119 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | OverhaulOps CMMS</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        (function () {
-            try {
-                if (localStorage.getItem('cmms-theme') === 'dark') {
-                    document.documentElement.classList.add('dark');
-                }
-            } catch (e) {}
-        })();
-    </script>
+    <title>Login — Sistem Monitoring Maintenance & Proyek Overhaul</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen flex flex-col justify-center p-4 sm:p-6">
-<div class="w-full max-w-5xl mx-auto">
-    <!-- Top utility bar -->
-    <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-[6px] flex items-center justify-center" style="background-color: var(--accent);">
-                <svg class="w-4 h-4 text-white" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+<body class="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-4">
+<div class="w-full max-w-5xl grid lg:grid-cols-12 bg-slate-900 rounded-2xl overflow-hidden shadow-2xl border border-slate-800">
+    <!-- Left Branding Panel -->
+    <div class="lg:col-span-6 p-8 sm:p-10 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
+        <div>
+            <div class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+                Laravel CMMS • Role-Based Access Control
             </div>
-            <span class="font-bold text-sm cmms-text-primary">OverhaulOps CMMS</span>
+            <h1 class="mt-5 text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                Sistem Monitoring Pemeliharaan Mesin &amp; Proyek Overhaul Terjadwal
+            </h1>
+            <p class="mt-3 text-sm text-slate-300 leading-relaxed">
+                Platform terintegrasi untuk penjadwalan Preventive Maintenance, perencanaan &amp; approval Proyek Overhaul, pelacakan progres tahapan lengkap dengan bukti foto &amp; checklist inspeksi, pencatatan sparepart, hingga laporan PDF/Excel.
+            </p>
         </div>
-        <button type="button" id="theme-toggle" onclick="toggleTheme()" aria-label="Ubah mode tampilan terang atau gelap" aria-pressed="false" class="cmms-btn cmms-btn-secondary !px-3">
-            <svg id="icon-sun" class="w-4 h-4 hidden" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-            </svg>
-            <svg id="icon-moon" class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-            </svg>
-            <span id="theme-label" class="text-xs">Mode Gelap</span>
-        </button>
+
+        <div class="mt-8 space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pilih Akun Demo (Klik untuk mengisi otomatis)</div>
+
+            <button type="button" onclick="fillDemo('admin@overhaulops.test', 'password')"
+                class="w-full text-left p-3.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 hover:border-blue-500/60 transition cursor-pointer group">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-white group-hover:text-blue-300">Admin / Planner Maintenance</span>
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-blue-500/20 text-blue-300">admin</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">Master Mesin &amp; Sparepart • Jadwal PM • Buat Overhaul &amp; Alokasi Teknisi • Verifikasi Closing WO • Dashboard &amp; Laporan</div>
+            </button>
+
+            <button type="button" onclick="fillDemo('manajer@overhaulops.test', 'password')"
+                class="w-full text-left p-3.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 hover:border-amber-500/60 transition cursor-pointer group">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-white group-hover:text-amber-300">Manajer Operasional</span>
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">manajer</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">Pantau Dashboard Status Mesin &amp; Progres • Approval Rencana &amp; Estimasi Overhaul • Cetak Laporan PDF/Excel</div>
+            </button>
+
+            <button type="button" onclick="fillDemo('teknisi@overhaulops.test', 'password')"
+                class="w-full text-left p-3.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 hover:border-emerald-500/60 transition cursor-pointer group">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-white group-hover:text-emerald-300">Teknisi / Mekanik</span>
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">teknisi</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-1">Lihat Jadwal &amp; WO • Update Progres + Foto Bukti &amp; Checklist • Lapor Temuan Insidental • Catat Sparepart &amp; Biaya</div>
+            </button>
+        </div>
     </div>
 
-    <main class="grid lg:grid-cols-12 rounded-[8px] overflow-hidden" style="border: 1px solid var(--border-default);">
-        <!-- Left Technical Specification & Demo Role Selector -->
-        <section class="lg:col-span-6 p-6 sm:p-9 flex flex-col justify-between" style="background-color: var(--rail-bg); color: var(--rail-ink);">
+    <!-- Right Login Form -->
+    <div class="lg:col-span-6 p-8 sm:p-10 bg-white text-slate-800 flex flex-col justify-center">
+        <div class="mb-6">
+            <h2 class="text-2xl font-bold text-slate-900">Login &amp; Autentikasi Role</h2>
+            <p class="text-sm text-slate-500 mt-1">Masuk menggunakan akun sesuai peran operasional Anda.</p>
+        </div>
+
+        @if(session('success'))
+            <div class="mb-4 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if($errors->any())
+            <div class="mb-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+                {{ $errors->first() }}
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('login.attempt') }}" class="space-y-5">
+            @csrf
             <div>
-                <h1 class="text-2xl sm:text-[26px] font-bold text-white leading-snug tracking-tight">
-                    Sistem Monitoring Pemeliharaan Mesin &amp; Proyek Overhaul Terjadwal
-                </h1>
-                <p class="mt-3 text-sm leading-relaxed" style="color: var(--rail-muted);">
-                    Kelola jadwal Preventive Maintenance, pengajuan dan approval Proyek Overhaul, pembaruan progres tahapan beserta foto bukti dan checklist inspeksi, pemakaian sparepart, hingga laporan PDF dan Excel.
-                </p>
+                <label for="email" class="block text-sm font-semibold text-slate-700 mb-1.5">Alamat Email</label>
+                <input id="email" type="email" name="email" value="{{ old('email', 'admin@overhaulops.test') }}" required autofocus
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm"
+                    placeholder="nama@overhaulops.test">
             </div>
 
-            <div class="mt-7 pt-6 space-y-2.5" style="border-top: 1px solid var(--rail-border);">
-                <div class="text-xs font-semibold uppercase tracking-wide" style="color: var(--rail-muted);">Akun Demo Operasional (Klik untuk mengisi form)</div>
-
-                <button type="button" data-demo-email="admin@overhaulops.test" onclick="fillDemo('admin@overhaulops.test', 'password', this)"
-                    class="demo-role-btn w-full text-left p-3.5 rounded-[6px] min-h-[44px] transition-colors border"
-                    style="background-color: var(--rail-bg-deep); border-color: var(--rail-border);">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-semibold text-white">Admin / Planner Maintenance</span>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-[4px] bg-[#2C1810] text-[#FB923C] border border-[#9A3412]">admin</span>
-                    </div>
-                    <div class="text-xs mt-1 leading-relaxed" style="color: var(--rail-muted);">Master mesin &amp; sparepart, jadwal PM, proyek overhaul, verifikasi closing WO, dan laporan.</div>
-                </button>
-
-                <button type="button" data-demo-email="manajer@overhaulops.test" onclick="fillDemo('manajer@overhaulops.test', 'password', this)"
-                    class="demo-role-btn w-full text-left p-3.5 rounded-[6px] min-h-[44px] transition-colors border"
-                    style="background-color: var(--rail-bg-deep); border-color: var(--rail-border);">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-semibold text-white">Manajer Operasional</span>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-[4px] bg-[#451A03] text-[#FCD34D] border border-[#78350F]">manajer</span>
-                    </div>
-                    <div class="text-xs mt-1 leading-relaxed" style="color: var(--rail-muted);">Pantau status kesiapan mesin, approval rencana dan RAB overhaul, serta cetak laporan.</div>
-                </button>
-
-                <button type="button" data-demo-email="teknisi@overhaulops.test" onclick="fillDemo('teknisi@overhaulops.test', 'password', this)"
-                    class="demo-role-btn w-full text-left p-3.5 rounded-[6px] min-h-[44px] transition-colors border"
-                    style="background-color: var(--rail-bg-deep); border-color: var(--rail-border);">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-sm font-semibold text-white">Teknisi / Mekanik</span>
-                        <span class="text-[11px] font-mono px-2 py-0.5 rounded-[4px] bg-[#064E3B] text-[#6EE7B7] border border-[#065F46]">teknisi</span>
-                    </div>
-                    <div class="text-xs mt-1 leading-relaxed" style="color: var(--rail-muted);">Daftar WO aktif, update progres tahapan + foto bukti, temuan insidental, dan pemakaian sparepart.</div>
-                </button>
-            </div>
-        </section>
-
-        <!-- Right Login Form -->
-        <section class="lg:col-span-6 p-6 sm:p-9 flex flex-col justify-center" style="background-color: var(--surface-panel);">
-            <div class="mb-6">
-                <h2 class="text-xl font-bold cmms-text-primary">Masuk ke Workspace Operasional</h2>
-                <p class="text-sm cmms-text-muted mt-1">Gunakan akun sesuai peran kerja Anda di lapangan atau perencanaan.</p>
+            <div>
+                <label for="password" class="block text-sm font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+                <input id="password" type="password" name="password" value="password" required
+                    class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-sm"
+                    placeholder="••••••••">
             </div>
 
-            @if(session('success'))
-                <div role="status" class="mb-4 cmms-alert cmms-alert--ok">
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
+            <div class="flex items-center justify-between text-sm">
+                <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+                    <input type="checkbox" name="remember" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                    <span>Ingat sesi saya</span>
+                </label>
+                <span class="text-xs text-slate-400">Password demo: <code class="font-mono text-slate-600">password</code></span>
+            </div>
 
-            @if($errors->any())
-                <div role="alert" class="mb-4 cmms-alert cmms-alert--danger">
-                    <span>{{ $errors->first() }}</span>
-                </div>
-            @endif
+            <button type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-lg shadow-blue-600/25 transition cursor-pointer">
+                Masuk ke Sistem
+            </button>
+        </form>
 
-            <form id="login-form" method="POST" action="{{ route('login.attempt') }}" class="space-y-4">
-                @csrf
-                <div>
-                    <label for="email" class="cmms-label">Alamat Email</label>
-                    <input id="email" type="email" name="email" value="{{ old('email', 'admin@overhaulops.test') }}" required autofocus
-                        class="cmms-input"
-                        placeholder="nama@overhaulops.test">
-                </div>
-
-                <div>
-                    <label for="password" class="cmms-label">Kata Sandi</label>
-                    <input id="password" type="password" name="password" value="password" required
-                        class="cmms-input"
-                        placeholder="Masukkan kata sandi">
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-2 text-sm pt-1">
-                    <label for="remember" class="inline-flex items-center gap-2 cmms-text-secondary">
-                        <input id="remember" type="checkbox" name="remember" class="w-4 h-4 rounded-[4px] accent-[#C2410C]">
-                        <span>Ingat sesi saya</span>
-                    </label>
-                    <span class="text-xs cmms-text-muted">Sandi demo: <code class="cmms-mono-code">password</code></span>
-                </div>
-
-                <button type="submit" id="login-submit" class="cmms-btn cmms-btn-primary w-full !min-h-[44px] text-sm mt-2">
-                    Masuk ke Sistem
-                </button>
-            </form>
-
-            <footer class="mt-8 pt-4 text-xs cmms-text-muted flex items-center justify-between" style="border-top: 1px solid var(--border-subtle);">
-                <span>OverhaulOps CMMS</span>
-                <span class="font-mono">RBAC Aktif</span>
-            </footer>
-        </section>
-    </main>
+        <div class="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-400 flex items-center justify-between">
+            <span>OverhaulOps CMMS v1.0</span>
+            <span>Laravel 12 • RBAC Active</span>
+        </div>
+    </div>
 </div>
 
 <script>
-    function highlightDemoButton(email) {
-        document.querySelectorAll('.demo-role-btn').forEach(function (btn) {
-            const active = btn.dataset.demoEmail === email;
-            btn.style.borderColor = active ? '#EA580C' : 'var(--rail-border)';
-            btn.style.backgroundColor = active ? '#1E2530' : 'var(--rail-bg-deep)';
-        });
-    }
-
     function fillDemo(email, password) {
         document.getElementById('email').value = email;
         document.getElementById('password').value = password;
-        highlightDemoButton(email);
     }
-
-    function syncThemeButton() {
-        const isDark = document.documentElement.classList.contains('dark');
-        const btn = document.getElementById('theme-toggle');
-        document.getElementById('icon-sun').classList.toggle('hidden', !isDark);
-        document.getElementById('icon-moon').classList.toggle('hidden', isDark);
-        document.getElementById('theme-label').textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
-        btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-    }
-
-    function toggleTheme() {
-        const isDark = document.documentElement.classList.toggle('dark');
-        try { localStorage.setItem('cmms-theme', isDark ? 'dark' : 'light'); } catch (e) {}
-        syncThemeButton();
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-        syncThemeButton();
-        highlightDemoButton(document.getElementById('email').value);
-        document.getElementById('login-form').addEventListener('submit', function () {
-            const btn = document.getElementById('login-submit');
-            btn.textContent = 'Memverifikasi...';
-            btn.disabled = true;
-        });
-    });
 </script>
 </body>
 </html>

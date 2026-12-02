@@ -154,23 +154,23 @@ class WorkOrder extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'pending_approval' => 'status-badge--warn',
-            'scheduled' => 'status-badge--neutral',
-            'in_progress' => 'status-badge--accent',
-            'waiting_verification' => 'status-badge--warn',
-            'closed' => 'status-badge--ok',
-            'rejected' => 'status-badge--danger',
-            default => 'status-badge--neutral',
+            'pending_approval' => 'bg-amber-100 text-amber-800 border-amber-200',
+            'scheduled' => 'bg-sky-100 text-sky-800 border-sky-200',
+            'in_progress' => 'bg-indigo-100 text-indigo-800 border-indigo-200',
+            'waiting_verification' => 'bg-purple-100 text-purple-800 border-purple-200',
+            'closed' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            'rejected' => 'bg-rose-100 text-rose-800 border-rose-200',
+            default => 'bg-slate-100 text-slate-700 border-slate-200',
         };
     }
 
     public function priorityBadgeClass(): string
     {
         return match ($this->priority) {
-            'critical' => 'status-badge--danger',
-            'high' => 'status-badge--accent',
-            'medium' => 'status-badge--warn',
-            default => 'status-badge--neutral',
+            'critical' => 'bg-rose-100 text-rose-700',
+            'high' => 'bg-orange-100 text-orange-700',
+            'medium' => 'bg-sky-100 text-sky-700',
+            default => 'bg-slate-100 text-slate-600',
         };
     }
 

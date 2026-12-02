@@ -1,33 +1,33 @@
 @extends('layouts.app')
 
 @section('title', 'Laporan Histori Maintenance & Overhaul')
-@section('header', 'Laporan Histori Maintenance & Overhaul (PDF / Excel)')
-@section('subheader', 'Filter riwayat pemeliharaan mesin, proyek overhaul, pemakaian sparepart, dan temuan insidental lalu ekspor ke PDF atau Excel')
+@section('header', 'Cetak Laporan Histori Maintenance & Overhaul (PDF/Excel)')
+@section('subheader', 'Filter riwayat pemeliharaan mesin, proyek overhaul, pemakaian sparepart, dan temuan insidental lalu ekspor ke PDF atau Excel (.xlsx)')
 
 @section('header-actions')
-    <a href="{{ route('reports.pdf', request()->query()) }}" class="cmms-btn cmms-btn-danger">
-        Unduh PDF
+    <a href="{{ route('reports.pdf', request()->query()) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">
+        <span>Unduh PDF</span>
     </a>
-    <a href="{{ route('reports.excel', request()->query()) }}" class="cmms-btn cmms-btn-ok">
-        Unduh Excel (.xlsx)
+    <a href="{{ route('reports.excel', request()->query()) }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+        <span>Unduh Excel (.xlsx)</span>
     </a>
 @endsection
 
 @section('content')
 <!-- Filter Bar -->
-<form method="GET" class="cmms-panel p-4 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+<form method="GET" class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
     <div>
-        <label for="rep-machine" class="cmms-label">Mesin</label>
-        <select id="rep-machine" name="machine_id" class="cmms-input text-xs">
+        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Mesin</label>
+        <select name="machine_id" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
             <option value="">Semua Mesin</option>
             @foreach($machines as $m)
-                <option value="{{ $m->id }}" @selected(($filters['machine_id'] ?? '') == $m->id)>{{ $m->code }} ({{ $m->name }})</option>
+                <option value="{{ $m->id }}" @selected(($filters['machine_id'] ?? '') == $m->id)>{{ $m->code }} — {{ $m->name }}</option>
             @endforeach
         </select>
     </div>
     <div>
-        <label for="rep-type" class="cmms-label">Tipe Pekerjaan</label>
-        <select id="rep-type" name="type" class="cmms-input text-xs">
+        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tipe Pekerjaan</label>
+        <select name="type" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
             <option value="">Semua Tipe</option>
             <option value="overhaul" @selected(($filters['type'] ?? '') === 'overhaul')>Proyek Overhaul</option>
             <option value="preventive" @selected(($filters['type'] ?? '') === 'preventive')>Preventive</option>
@@ -35,8 +35,8 @@
         </select>
     </div>
     <div>
-        <label for="rep-status" class="cmms-label">Status WO</label>
-        <select id="rep-status" name="status" class="cmms-input text-xs">
+        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Status WO</label>
+        <select name="status" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
             <option value="">Semua Status</option>
             @foreach(['pending_approval' => 'Menunggu Approval', 'scheduled' => 'Terjadwal', 'in_progress' => 'Berjalan', 'waiting_verification' => 'Menunggu Verifikasi', 'closed' => 'Closed'] as $v => $l)
                 <option value="{{ $v }}" @selected(($filters['status'] ?? '') === $v)>{{ $l }}</option>
@@ -44,75 +44,73 @@
         </select>
     </div>
     <div>
-        <label for="rep-from" class="cmms-label">Dari Tanggal</label>
-        <input id="rep-from" type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}" class="cmms-input text-xs">
+        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Dari Tanggal</label>
+        <input type="date" name="date_from" value="{{ $filters['date_from'] ?? '' }}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
     </div>
     <div>
-        <label for="rep-to" class="cmms-label">Sampai Tanggal</label>
-        <input id="rep-to" type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}" class="cmms-input text-xs">
+        <label class="block text-[11px] font-semibold text-slate-500 mb-1">Sampai Tanggal</label>
+        <input type="date" name="date_to" value="{{ $filters['date_to'] ?? '' }}" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs">
     </div>
     <div class="flex gap-2">
-        <button type="submit" class="cmms-btn cmms-btn-dark flex-1">Terapkan</button>
-        <a href="{{ route('reports.index') }}" class="cmms-btn cmms-btn-secondary">Reset</a>
+        <button type="submit" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">Terapkan</button>
+        <a href="{{ route('reports.index') }}" class="px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-600 hover:bg-slate-50">Reset</a>
     </div>
 </form>
 
-<!-- Ruled Summary Ledger -->
-<section aria-label="Ringkasan laporan" class="cmms-panel mb-5 overflow-hidden">
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x cmms-divider-strong">
-        <div class="p-4">
-            <div class="text-xs font-semibold uppercase tracking-wide cmms-text-muted">Total Work Order</div>
-            <div class="mt-1.5 text-2xl font-bold cmms-num cmms-text-primary">{{ $summary['total_wo'] }} <span class="text-xs font-sans font-semibold" style="color: var(--status-ok-fg);">({{ $summary['closed_wo'] }} Closed)</span></div>
-        </div>
-        <div class="p-4">
-            <div class="text-xs font-semibold uppercase tracking-wide cmms-text-muted">Total Estimasi Biaya</div>
-            <div class="mt-1.5 text-lg font-bold cmms-num cmms-text-primary">Rp {{ number_format($summary['total_estimated_cost'], 0, ',', '.') }}</div>
-        </div>
-        <div class="p-4">
-            <div class="text-xs font-semibold uppercase tracking-wide cmms-text-muted">Total Realisasi Biaya</div>
-            <div class="mt-1.5 text-lg font-bold cmms-num" style="color: var(--status-ok-fg);">Rp {{ number_format($summary['total_actual_cost'], 0, ',', '.') }}</div>
-        </div>
-        <div class="p-4">
-            <div class="text-xs font-semibold uppercase tracking-wide cmms-text-muted">Temuan Insidental</div>
-            <div class="mt-1.5 text-2xl font-bold cmms-num" style="color: var(--status-danger-fg);">{{ $summary['total_findings'] }}</div>
-        </div>
+<!-- Summary Strip -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="text-xs text-slate-500">Total Work Order</div>
+        <div class="mt-1 text-2xl font-extrabold text-slate-900">{{ $summary['total_wo'] }} <span class="text-xs font-semibold text-emerald-600">({{ $summary['closed_wo'] }} Closed)</span></div>
     </div>
-</section>
+    <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="text-xs text-slate-500">Total Estimasi Biaya</div>
+        <div class="mt-1 text-xl font-extrabold text-blue-700 font-mono">Rp {{ number_format($summary['total_estimated_cost'], 0, ',', '.') }}</div>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="text-xs text-slate-500">Total Realisasi Biaya</div>
+        <div class="mt-1 text-xl font-extrabold text-emerald-700 font-mono">Rp {{ number_format($summary['total_actual_cost'], 0, ',', '.') }}</div>
+    </div>
+    <div class="bg-white rounded-2xl p-4 border border-slate-200">
+        <div class="text-xs text-slate-500">Temuan Insidental</div>
+        <div class="mt-1 text-2xl font-extrabold text-rose-700">{{ $summary['total_findings'] }}</div>
+    </div>
+</div>
 
 <!-- Preview Table -->
-<div class="cmms-panel overflow-hidden mb-5">
-    <div class="cmms-panel-header">
-        <h2 class="text-sm font-bold cmms-text-primary">Pratinjau Histori Work Order &amp; Maintenance ({{ $workOrders->count() }} data)</h2>
+<div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden mb-6">
+    <div class="px-5 py-4 border-b border-slate-200">
+        <h2 class="text-sm font-bold text-slate-900">Pratinjau Histori Work Order &amp; Maintenance ({{ $workOrders->count() }} data)</h2>
     </div>
     <div class="overflow-x-auto">
-        <table class="cmms-table">
-            <thead>
+        <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
                 <tr>
-                    <th>No. WO</th>
-                    <th>Mesin &amp; Pekerjaan</th>
-                    <th>Tipe</th>
-                    <th>Teknisi</th>
-                    <th>Progres / Status</th>
-                    <th class="text-right">Biaya Aktual</th>
+                    <th class="px-4 py-3">No. WO</th>
+                    <th class="px-4 py-3">Mesin &amp; Pekerjaan</th>
+                    <th class="px-4 py-3">Tipe</th>
+                    <th class="px-4 py-3">Teknisi</th>
+                    <th class="px-4 py-3">Progres / Status</th>
+                    <th class="px-4 py-3 text-right">Biaya Aktual</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-slate-100">
                 @forelse($workOrders as $wo)
                     <tr>
-                        <td><span class="cmms-mono-code">{{ $wo->wo_number }}</span></td>
-                        <td>
-                            <div class="text-xs font-bold cmms-text-primary">{{ $wo->title }}</div>
-                            <div class="text-[11px] cmms-text-muted mt-0.5">{{ $wo->machine->code }} ({{ $wo->machine->name }})</div>
+                        <td class="px-4 py-3 font-mono text-xs font-bold text-blue-700">{{ $wo->wo_number }}</td>
+                        <td class="px-4 py-3">
+                            <div class="text-xs font-bold text-slate-900">{{ $wo->title }}</div>
+                            <div class="text-[11px] text-slate-500">{{ $wo->machine->code }} — {{ $wo->machine->name }}</div>
                         </td>
-                        <td class="text-xs cmms-text-secondary">{{ $wo->typeLabel() }}</td>
-                        <td class="text-xs cmms-text-secondary">{{ $wo->assignedTechnician?->name ?? '-' }}</td>
-                        <td>
-                            <span class="status-badge {{ $wo->statusBadgeClass() }}">{{ $wo->statusLabel() }} ({{ $wo->progress_percent }}%)</span>
+                        <td class="px-4 py-3 text-xs">{{ $wo->typeLabel() }}</td>
+                        <td class="px-4 py-3 text-xs">{{ $wo->assignedTechnician?->name ?? '-' }}</td>
+                        <td class="px-4 py-3">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border {{ $wo->statusBadgeClass() }}">{{ $wo->statusLabel() }} ({{ $wo->progress_percent }}%)</span>
                         </td>
-                        <td class="text-right cmms-num text-xs font-bold cmms-text-primary">Rp {{ number_format($wo->total_cost, 0, ',', '.') }}</td>
+                        <td class="px-4 py-3 text-right font-mono text-xs font-bold">Rp {{ number_format($wo->total_cost, 0, ',', '.') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="py-8 text-center text-xs cmms-text-muted">Tidak ada data Work Order yang sesuai dengan filter.</td></tr>
+                    <tr><td colspan="6" class="px-4 py-6 text-center text-xs text-slate-500">Tidak ada data sesuai filter.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -120,33 +118,33 @@
 </div>
 
 <!-- Sparepart Cost Breakdown -->
-<div class="cmms-panel overflow-hidden">
-    <div class="cmms-panel-header flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-bold cmms-text-primary">Rekap Pemakaian Sparepart &amp; Biaya ({{ $sparepartUsages->count() }} transaksi)</h2>
-        <span class="cmms-num text-xs font-bold" style="color: var(--status-ok-fg);">Total: Rp {{ number_format($summary['total_sparepart_cost'], 0, ',', '.') }}</span>
+<div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">Rekap Pemakaian Sparepart &amp; Biaya ({{ $sparepartUsages->count() }} transaksi)</h2>
+        <span class="font-mono text-xs font-bold text-emerald-700">Total: Rp {{ number_format($summary['total_sparepart_cost'], 0, ',', '.') }}</span>
     </div>
     <div class="overflow-x-auto">
-        <table class="cmms-table">
-            <thead>
+        <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
                 <tr>
-                    <th>Tanggal</th>
-                    <th>No. WO</th>
-                    <th>Sparepart</th>
-                    <th>Qty</th>
-                    <th class="text-right">Subtotal</th>
+                    <th class="px-4 py-3">Tanggal</th>
+                    <th class="px-4 py-3">No. WO</th>
+                    <th class="px-4 py-3">Sparepart</th>
+                    <th class="px-4 py-3">Qty</th>
+                    <th class="px-4 py-3 text-right">Subtotal</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-slate-100">
                 @forelse($sparepartUsages as $u)
                     <tr>
-                        <td class="text-xs cmms-text-secondary">{{ $u->usage_date->format('d M Y') }}</td>
-                        <td><span class="cmms-mono-code">{{ $u->workOrder->wo_number }}</span></td>
-                        <td class="text-xs cmms-text-primary">{{ $u->sparepart->code }} ({{ $u->sparepart->name }})</td>
-                        <td class="text-xs cmms-num cmms-text-secondary">{{ $u->quantity }} {{ $u->sparepart->unit }}</td>
-                        <td class="text-right cmms-num text-xs font-bold cmms-text-primary">Rp {{ number_format($u->subtotal, 0, ',', '.') }}</td>
+                        <td class="px-4 py-3 text-xs">{{ $u->usage_date->format('d M Y') }}</td>
+                        <td class="px-4 py-3 font-mono text-xs font-semibold text-blue-700">{{ $u->workOrder->wo_number }}</td>
+                        <td class="px-4 py-3 text-xs">{{ $u->sparepart->code }} — {{ $u->sparepart->name }}</td>
+                        <td class="px-4 py-3 text-xs font-mono">{{ $u->quantity }} {{ $u->sparepart->unit }}</td>
+                        <td class="px-4 py-3 text-right font-mono text-xs font-bold">Rp {{ number_format($u->subtotal, 0, ',', '.') }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="py-8 text-center text-xs cmms-text-muted">Belum ada pemakaian sparepart untuk rentang laporan ini.</td></tr>
+                    <tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-500">Belum ada pemakaian sparepart.</td></tr>
                 @endforelse
             </tbody>
         </table>

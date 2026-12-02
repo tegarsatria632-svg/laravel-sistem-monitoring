@@ -4,49 +4,33 @@
 @section('header', 'Tinjau Rencana & Estimasi Overhaul: '.$project->project_code)
 @section('subheader', $project->title)
 
-@section('header-actions')
-    <a href="{{ route('approvals.index') }}" class="cmms-btn cmms-btn-dark">Kembali</a>
-@endsection
-
 @section('content')
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <div class="lg:col-span-7 space-y-5">
-        <div class="cmms-panel p-6 space-y-4">
-            <h2 class="text-sm font-bold cmms-text-primary pb-3" style="border-bottom: 1px solid var(--border-subtle);">Detail Rencana &amp; Estimasi Biaya</h2>
-            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
-                <div class="cmms-panel-subtle p-3.5">
-                    <dt class="text-xs cmms-text-muted">Unit Mesin</dt>
-                    <dd class="font-bold cmms-text-primary mt-1">{{ $project->machine->code }} ({{ $project->machine->name }})</dd>
-                </div>
-                <div class="p-3.5 rounded-[6px]" style="background-color: var(--accent-soft); border: 1px solid var(--accent-border);">
-                    <dt class="text-xs font-semibold cmms-text-accent">Estimasi Anggaran (RAB)</dt>
-                    <dd class="cmms-num font-bold text-base mt-1 cmms-text-accent">Rp {{ number_format($project->estimated_budget, 0, ',', '.') }}</dd>
-                </div>
-                <div class="cmms-panel-subtle p-3.5">
-                    <dt class="text-xs cmms-text-muted">Target Jadwal Pelaksanaan</dt>
-                    <dd class="font-semibold cmms-text-primary mt-1">{{ $project->target_start_date->format('d M Y') }} s.d. {{ $project->target_end_date->format('d M Y') }}</dd>
-                </div>
-                <div class="cmms-panel-subtle p-3.5">
-                    <dt class="text-xs cmms-text-muted">Diajukan Oleh</dt>
-                    <dd class="font-semibold cmms-text-primary mt-1">{{ $project->creator?->name }}</dd>
-                </div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Detail Rencana &amp; Estimasi Biaya</h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50"><dt class="text-xs text-slate-500">Unit Mesin</dt><dd class="font-bold text-slate-900 mt-0.5">{{ $project->machine->code }} — {{ $project->machine->name }}</dd></div>
+                <div class="p-3 rounded-xl bg-blue-50"><dt class="text-xs text-blue-600">Estimasi Anggaran (RAB)</dt><dd class="font-mono font-extrabold text-blue-900 text-base mt-0.5">Rp {{ number_format($project->estimated_budget, 0, ',', '.') }}</dd></div>
+                <div class="p-3 rounded-xl bg-slate-50"><dt class="text-xs text-slate-500">Target Jadwal Pelaksanaan</dt><dd class="font-semibold text-slate-800 mt-0.5">{{ $project->target_start_date->format('d M Y') }} s/d {{ $project->target_end_date->format('d M Y') }}</dd></div>
+                <div class="p-3 rounded-xl bg-slate-50"><dt class="text-xs text-slate-500">Diajukan Oleh</dt><dd class="font-semibold text-slate-800 mt-0.5">{{ $project->creator?->name }}</dd></div>
             </dl>
-            <div class="pt-2">
-                <div class="text-xs font-semibold uppercase tracking-wide cmms-text-muted mb-1.5">Ruang Lingkup Pekerjaan</div>
-                <p class="text-sm cmms-text-secondary leading-relaxed">{{ $project->scope_description }}</p>
+            <div>
+                <div class="text-xs font-semibold uppercase text-slate-500 mb-1">Ruang Lingkup Pekerjaan</div>
+                <p class="text-sm text-slate-700 leading-relaxed">{{ $project->scope_description }}</p>
             </div>
         </div>
 
-        <div class="cmms-panel p-6">
-            <h2 class="text-sm font-bold cmms-text-primary mb-3">Alokasi Teknisi &amp; Jam Kerja</h2>
-            <div class="space-y-2.5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+            <h2 class="text-sm font-bold text-slate-900 mb-3">Alokasi Teknisi &amp; Jam Kerja</h2>
+            <div class="space-y-2">
                 @foreach($project->technicians as $t)
-                    <div class="cmms-panel-subtle flex items-center justify-between gap-2 p-3 text-sm">
-                        <div class="min-w-0">
-                            <div class="font-bold cmms-text-primary">{{ $t->name }}</div>
-                            <div class="text-xs cmms-text-muted">{{ $t->pivot->role_in_project }} | {{ $t->specialization }}</div>
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 text-sm">
+                        <div>
+                            <div class="font-bold text-slate-900">{{ $t->name }}</div>
+                            <div class="text-xs text-slate-500">{{ $t->pivot->role_in_project }} • {{ $t->specialization }}</div>
                         </div>
-                        <span class="cmms-mono-code shrink-0">{{ (int) $t->pivot->target_hours }} jam</span>
+                        <span class="font-mono text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-1 rounded-full">{{ (int) $t->pivot->target_hours }} jam</span>
                     </div>
                 @endforeach
             </div>
@@ -55,35 +39,35 @@
 
     <div class="lg:col-span-5 space-y-5">
         @if($project->status === 'pending_approval')
-            <form method="POST" action="{{ route('approvals.approve', $project) }}" class="cmms-panel p-6 space-y-4" style="background-color: var(--status-ok-bg); border-color: var(--status-ok-border);">
+            <form method="POST" action="{{ route('approvals.approve', $project) }}" class="bg-emerald-50 rounded-2xl border-2 border-emerald-200 p-6 space-y-4">
                 @csrf
-                <h2 class="text-sm font-bold" style="color: var(--status-ok-fg);">Setujui Rencana &amp; Anggaran</h2>
-                <p class="text-xs leading-relaxed" style="color: var(--status-ok-fg);">Menyetujui proyek ini akan langsung mengaktifkan Work Order overhaul agar dapat mulai dikerjakan oleh tim teknisi yang dialokasikan.</p>
+                <h2 class="text-base font-bold text-emerald-900">Setujui Rencana &amp; Anggaran</h2>
+                <p class="text-xs text-emerald-800">Menyetujui proyek ini akan langsung mengaktifkan Work Order overhaul agar dapat mulai dikerjakan oleh tim teknisi yang dialokasikan.</p>
                 <div>
-                    <label for="approve-notes" class="cmms-label">Catatan Persetujuan (Opsional)</label>
-                    <textarea id="approve-notes" name="approval_notes" rows="3" placeholder="Disetujui sesuai RAB. Koordinasikan jadwal shutdown dengan operasional." class="cmms-input text-sm"></textarea>
+                    <label class="block text-xs font-semibold text-emerald-900 mb-1">Catatan Persetujuan (Opsional)</label>
+                    <textarea name="approval_notes" rows="3" placeholder="Disetujui sesuai RAB. Koordinasikan jadwal shutdown dengan operasional." class="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-white text-sm"></textarea>
                 </div>
-                <button type="submit" class="cmms-btn cmms-btn-ok w-full !min-h-[44px]">
-                    Setujui Proyek Overhaul
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm cursor-pointer">
+                    ✓ Approve Proyek Overhaul
                 </button>
             </form>
 
-            <form method="POST" action="{{ route('approvals.reject', $project) }}" class="cmms-panel p-6 space-y-4" style="background-color: var(--status-danger-bg); border-color: var(--status-danger-border);">
+            <form method="POST" action="{{ route('approvals.reject', $project) }}" class="bg-rose-50 rounded-2xl border border-rose-200 p-6 space-y-4">
                 @csrf
-                <h2 class="text-sm font-bold" style="color: var(--status-danger-fg);">Tolak / Minta Revisi RAB</h2>
+                <h2 class="text-base font-bold text-rose-900">Tolak / Minta Revisi RAB</h2>
                 <div>
-                    <label for="reject-notes" class="cmms-label">Alasan Penolakan / Arahan Revisi *</label>
-                    <textarea id="reject-notes" name="approval_notes" rows="3" required placeholder="Jelaskan penyesuaian anggaran atau jadwal yang diminta..." class="cmms-input text-sm"></textarea>
+                    <label class="block text-xs font-semibold text-rose-900 mb-1">Alasan Penolakan / Arahan Revisi *</label>
+                    <textarea name="approval_notes" rows="3" required placeholder="Jelaskan penyesuaian anggaran atau jadwal yang diminta..." class="w-full px-3.5 py-2 rounded-xl border border-rose-300 bg-white text-sm"></textarea>
                 </div>
-                <button type="submit" class="cmms-btn cmms-btn-danger w-full !min-h-[44px]">
-                    Tolak &amp; Kembalikan ke Planner
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">
+                    ✕ Tolak &amp; Kembalikan ke Planner
                 </button>
             </form>
         @else
-            <div class="cmms-panel p-6 space-y-3">
-                <div class="text-sm font-bold cmms-text-primary">Proyek ini sudah diputuskan</div>
-                <div><span class="status-badge {{ $project->statusBadgeClass() }}">{{ $project->statusLabel() }}</span></div>
-                <p class="text-xs cmms-text-secondary leading-relaxed">{{ $project->approval_notes }}</p>
+            <div class="bg-white rounded-2xl border border-slate-200 p-6">
+                <div class="text-sm font-bold text-slate-900">Proyek ini sudah diputuskan</div>
+                <div class="mt-2"><span class="px-2.5 py-1 text-xs font-semibold rounded-full border {{ $project->statusBadgeClass() }}">{{ $project->statusLabel() }}</span></div>
+                <p class="mt-3 text-xs text-slate-600">{{ $project->approval_notes }}</p>
             </div>
         @endif
     </div>
