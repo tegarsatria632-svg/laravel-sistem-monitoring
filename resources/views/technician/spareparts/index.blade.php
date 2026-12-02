@@ -5,30 +5,30 @@
 @section('subheader', 'Penggunaan sparepart otomatis mengurangi stok gudang dan menghitung biaya aktual Work Order & Overhaul')
 
 @section('content')
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
     <!-- Entry Form -->
     <div class="lg:col-span-5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
-            <h2 class="text-base font-bold text-slate-900 mb-4">Form Pemakaian Sparepart</h2>
+        <div class="cmms-panel p-6">
+            <h2 class="text-sm font-bold cmms-text-primary pb-3 mb-4" style="border-bottom: 1px solid var(--border-subtle);">Form Pemakaian Sparepart</h2>
             <form method="POST" action="{{ route('technician.spareparts.store') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Work Order Aktif *</label>
-                    <select name="work_order_id" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm">
-                        <option value="">-- Pilih Work Order --</option>
+                    <label for="sp-wo" class="cmms-label">Work Order Aktif *</label>
+                    <select id="sp-wo" name="work_order_id" required class="cmms-input">
+                        <option value="">Pilih Work Order</option>
                         @foreach($activeWorkOrders as $wo)
-                            <option value="{{ $wo->id }}" @selected(old('work_order_id') == $wo->id)>{{ $wo->wo_number }} — {{ $wo->machine->code }} ({{ $wo->title }})</option>
+                            <option value="{{ $wo->id }}" @selected(old('work_order_id') == $wo->id)>{{ $wo->wo_number }} | {{ $wo->machine->code }} ({{ $wo->title }})</option>
                         @endforeach
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Sparepart dari Gudang *</label>
-                    <select id="sparepart-select" name="sparepart_id" required onchange="updateSubtotalPreview()" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm">
-                        <option value="" data-price="0" data-stock="0">-- Pilih Sparepart --</option>
+                    <label for="sparepart-select" class="cmms-label">Sparepart dari Gudang *</label>
+                    <select id="sparepart-select" name="sparepart_id" required onchange="updateSubtotalPreview()" class="cmms-input">
+                        <option value="" data-price="0" data-stock="0">Pilih Sparepart</option>
                         @foreach($spareparts as $sp)
                             <option value="{{ $sp->id }}" data-price="{{ $sp->unit_price }}" data-stock="{{ $sp->stock }}" data-unit="{{ $sp->unit }}" @selected(old('sparepart_id') == $sp->id)>
-                                {{ $sp->code }} — {{ $sp->name }} (Stok: {{ $sp->stock }} {{ $sp->unit }} • Rp {{ number_format($sp->unit_price, 0, ',', '.') }})
+                                {{ $sp->code }} ({{ $sp->name }}) | Stok: {{ $sp->stock }} {{ $sp->unit }} | Rp {{ number_format($sp->unit_price, 0, ',', '.') }}
                             </option>
                         @endforeach
                     </select>
@@ -36,31 +36,31 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Dipakai *</label>
-                        <input id="qty-input" type="number" name="quantity" min="1" value="{{ old('quantity', 1) }}" required oninput="updateSubtotalPreview()" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-mono">
+                        <label for="qty-input" class="cmms-label">Jumlah Dipakai *</label>
+                        <input id="qty-input" type="number" name="quantity" min="1" value="{{ old('quantity', 1) }}" required oninput="updateSubtotalPreview()" class="cmms-input font-mono">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pemakaian *</label>
-                        <input type="date" name="usage_date" value="{{ old('usage_date', now()->format('Y-m-d')) }}" required class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm">
+                        <label for="usage-date" class="cmms-label">Tanggal Pemakaian *</label>
+                        <input id="usage-date" type="date" name="usage_date" value="{{ old('usage_date', now()->format('Y-m-d')) }}" required class="cmms-input">
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Biaya Tambahan / Konsumabel / Jasa Khusus (Rp)</label>
-                    <input id="add-cost-input" type="number" name="additional_cost" min="0" step="5000" value="{{ old('additional_cost', 0) }}" oninput="updateSubtotalPreview()" class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm font-mono">
+                    <label for="add-cost-input" class="cmms-label">Biaya Tambahan / Konsumabel / Jasa Khusus (Rp)</label>
+                    <input id="add-cost-input" type="number" name="additional_cost" min="0" step="5000" value="{{ old('additional_cost', 0) }}" oninput="updateSubtotalPreview()" class="cmms-input font-mono">
                 </div>
 
-                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                    <span class="text-xs font-semibold text-slate-600">Estimasi Subtotal Biaya</span>
-                    <span id="subtotal-preview" class="font-mono text-base font-extrabold text-emerald-700">Rp 0</span>
+                <div class="cmms-panel-subtle p-3.5 flex items-center justify-between">
+                    <span class="text-xs font-semibold cmms-text-secondary">Estimasi Subtotal Biaya</span>
+                    <span id="subtotal-preview" class="cmms-num text-base font-bold" style="color: var(--status-ok-fg);">Rp 0</span>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Pemakaian</label>
-                    <textarea name="notes" rows="2" placeholder="Keterangan lokasi pemasangan / komponen..." class="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm">{{ old('notes') }}</textarea>
+                    <label for="sp-notes" class="cmms-label">Catatan Pemakaian</label>
+                    <textarea id="sp-notes" name="notes" rows="2" placeholder="Keterangan lokasi pemasangan atau komponen..." class="cmms-input">{{ old('notes') }}</textarea>
                 </div>
 
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm cursor-pointer">
+                <button type="submit" class="cmms-btn cmms-btn-primary w-full !min-h-[44px]">
                     Simpan Pemakaian Sparepart &amp; Biaya
                 </button>
             </form>
@@ -69,45 +69,47 @@
 
     <!-- History Table -->
     <div class="lg:col-span-7">
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200">
-                <h2 class="text-base font-bold text-slate-900">Riwayat Pemakaian Sparepart Anda</h2>
+        <div class="cmms-panel overflow-hidden">
+            <div class="cmms-panel-header">
+                <h2 class="text-sm font-bold cmms-text-primary">Riwayat Pemakaian Sparepart Anda</h2>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                    <thead class="bg-slate-50 text-xs uppercase text-slate-500 border-b border-slate-200">
+                <table class="cmms-table">
+                    <thead>
                         <tr>
-                            <th class="px-4 py-3">Tanggal / WO</th>
-                            <th class="px-4 py-3">Sparepart</th>
-                            <th class="px-4 py-3">Qty</th>
-                            <th class="px-4 py-3 text-right">Subtotal</th>
+                            <th>Tanggal / WO</th>
+                            <th>Sparepart</th>
+                            <th>Qty</th>
+                            <th class="text-right">Subtotal</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
+                    <tbody>
                         @forelse($usages as $u)
                             <tr>
-                                <td class="px-4 py-3">
-                                    <div class="font-mono text-xs font-bold text-blue-700">{{ $u->workOrder->wo_number }}</div>
-                                    <div class="text-[11px] text-slate-500">{{ $u->usage_date->format('d M Y') }} • {{ $u->workOrder->machine->code }}</div>
+                                <td>
+                                    <span class="cmms-mono-code">{{ $u->workOrder->wo_number }}</span>
+                                    <div class="text-[11px] cmms-text-muted mt-1">{{ $u->usage_date->format('d M Y') }} | {{ $u->workOrder->machine->code }}</div>
                                 </td>
-                                <td class="px-4 py-3">
-                                    <div class="text-xs font-semibold text-slate-900">{{ $u->sparepart->name }}</div>
+                                <td>
+                                    <div class="text-xs font-semibold cmms-text-primary">{{ $u->sparepart->name }}</div>
                                     @if($u->notes)
-                                        <div class="text-[11px] text-slate-500">{{ $u->notes }}</div>
+                                        <div class="text-[11px] cmms-text-muted mt-0.5">{{ $u->notes }}</div>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-xs font-mono">{{ $u->quantity }} {{ $u->sparepart->unit }}</td>
-                                <td class="px-4 py-3 text-right font-mono text-xs font-bold text-emerald-700">
+                                <td class="text-xs cmms-num cmms-text-secondary">{{ $u->quantity }} {{ $u->sparepart->unit }}</td>
+                                <td class="text-right cmms-num text-xs font-bold" style="color: var(--status-ok-fg);">
                                     Rp {{ number_format($u->subtotal, 0, ',', '.') }}
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="4" class="px-4 py-8 text-center text-xs text-slate-500">Belum ada catatan pemakaian sparepart.</td></tr>
+                            <tr><td colspan="4" class="py-8 text-center text-xs cmms-text-muted">Belum ada catatan pemakaian sparepart.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-            <div class="px-4 py-3 border-t border-slate-100">{{ $usages->links() }}</div>
+            @if($usages->hasPages())
+                <div class="px-4 py-3" style="border-top: 1px solid var(--border-subtle);">{{ $usages->links() }}</div>
+            @endif
         </div>
     </div>
 </div>

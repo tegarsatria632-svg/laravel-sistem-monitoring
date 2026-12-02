@@ -65,22 +65,22 @@ class Machine extends Model
     public function statusBadgeClass(): string
     {
         return match ($this->status) {
-            'operational' => 'bg-emerald-100 text-emerald-800 border-emerald-200',
-            'maintenance' => 'bg-amber-100 text-amber-800 border-amber-200',
-            'overhaul' => 'bg-indigo-100 text-indigo-800 border-indigo-200',
-            'breakdown' => 'bg-rose-100 text-rose-800 border-rose-200',
-            'standby' => 'bg-slate-100 text-slate-700 border-slate-200',
-            default => 'bg-slate-100 text-slate-700 border-slate-200',
+            'operational' => 'status-badge--ok',
+            'maintenance' => 'status-badge--warn',
+            'overhaul' => 'status-badge--accent',
+            'breakdown' => 'status-badge--danger',
+            'standby' => 'status-badge--neutral',
+            default => 'status-badge--neutral',
         };
     }
 
     public function criticalityBadgeClass(): string
     {
         return match ($this->criticality) {
-            'critical' => 'bg-rose-100 text-rose-700',
-            'high' => 'bg-orange-100 text-orange-700',
-            'medium' => 'bg-sky-100 text-sky-700',
-            default => 'bg-slate-100 text-slate-600',
+            'critical' => 'status-badge--danger',
+            'high' => 'status-badge--accent',
+            'medium' => 'status-badge--warn',
+            default => 'status-badge--neutral',
         };
     }
 }
